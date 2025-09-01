@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мій Вишліст</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        h1 { text-align: center; }
+        .item { border: 1px solid #ddd; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .item.taken { background-color: #f0f0f0; color: #888; }
+        .item button { padding: 5px 10px; background-color: #4CAF50; color: white; border: none; cursor: pointer; }
+        .item.taken button { display: none; }
+        .item .taken-by { display: none; }
+        .item.taken .taken-by { display: block; font-style: italic; }
+        #admin { margin-top: 20px; border-top: 1px solid #ddd; padding-top: 20px; }
+        #admin input { margin-right: 10px; padding: 5px; }
+        #admin button { padding: 5px 10px; background-color: #2196F3; color: white; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Мій Вишліст</h1>
+    <div id="wishlist"></div>
+
+    <!-- Адмін панель для додавання речей (тільки для власника) -->
+    <div id="admin">
+        <h2>Додати нову річ</h2>
+        <input type="text" id="new-item-name" placeholder="Назва речі">
+        <input type="text" id="new-item-link" placeholder="Посилання (опціонально)">
+        <button onclick="addItem()">Додати</button>
+    </div>
+
+    <script>
+        // Симуляція бази даних (використовуємо localStorage для простоти, але для реального сайту потрібен сервер)
+        let wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+
+        function renderWishlist() {
+            const container = document.getElementById('wishlist');
+            container.innerHTML = '';
+            wishlist.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'item' + (item.taken ? ' taken' : '');
+                div.innerHTML = `
+                    <h3>${item.name}</h3>
+                    ${item.link ? `<p><a href="${item.link}" target="_blank">Посилання</a></p>` : ''}
+                    <button onclick="claimItem(${index})">Забрати цю річ</button>
+                    <div class="taken-by">Забрано: ${item.takenBy || ''}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function addItem() {
+            const name = document.getElementById('new-item-name').value;
+            const link = document.getElementById('new-item-link').value;
+            if (name) {
+                wishlist.push({ name, link, taken: false, takenBy: '' });
+                saveWishlist();
+                renderWishlist();
+                document.getElementById('new-item-name').value = '';
+                document.getElementById('new-item-link').value = '';
+            }
+        }
+
+        function claimItem(index) {
+            const name = prompt('Ваше ім\'я або як вас позначити?');
+            if (name) {
+                wishlist[index].taken = true;
+                wishlist[index].takenBy = name;
+                saveWishlist();
+                renderWishlist();
+            }
+        }
+
+        function saveWishlist() {
+            localStorage.setItem('wishlist', JSON.stringify(wishlist));
+        }
+
+        renderWishlist();
+    </script>
+
+    <p>Примітка: Це проста версія на базі HTML/JS з використанням localStorage для збереження даних. Дані зберігаються локально в браузері, тому для спільного доступу з іншими людьми це не ідеально (кожен бачить свою версію). Для повноцінного сайту з сервером рекомендую використовувати безкоштовні інструменти як GitHub Pages з Firebase для бази даних, або сервіси на кшталт Wishlistr.com. Якщо потрібно, я можу надати код для Flask/Django додатка на Python, який ти можеш запустити на Heroku або подібному хостингу.</p>
+</body>
+</html>
